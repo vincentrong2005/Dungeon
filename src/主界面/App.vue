@@ -29,12 +29,36 @@
     />
     <WitchCollectionModal :is-open="isCollectionOpen" @close="isCollectionOpen = false" />
     <TutorialBattleView v-if="isTutorialBattleOpen" @close="closeTutorialBattle" />
+    <DungeonModal
+      title="世界书有新版本"
+      :icon="BookUp"
+      :is-open="isWorldbookUpdateNoticeOpen"
+      @close="closeWorldbookUpdateNotice"
+    >
+      <div class="worldbook-update-notice">
+        <p>
+          检测到你当前使用的世界书版本为
+          <strong>{{ describeCurrentWorldbookVersion() }}</strong>，最新版本为
+          <strong>{{ worldbookVersionState.latestVersion }}</strong>。
+        </p>
+        <p>旧版世界书可能缺少新区域、新角色与新事件的设定，建议更新后再游玩。</p>
+        <p class="worldbook-update-notice__how">
+          更新方法：前往 Discord 帖子内重新下载角色卡并选择酒馆界面的 替换/更新，直接覆盖内嵌的世界书即可。
+        </p>
+        <p class="worldbook-update-notice__hint">本提示只出现一次，之后可在「设置」中查看。</p>
+        <div class="worldbook-update-notice__actions">
+          <button type="button" class="worldbook-update-notice__btn" @click="closeWorldbookUpdateNotice">我知道了</button>
+        </div>
+      </div>
+    </DungeonModal>
     <SceneTransitionOverlay />
   </div>
 </template>
 
 <script setup lang="ts">
+import { BookUp } from 'lucide-vue-next';
 import { ensureAuthorTestAccessBenefits } from './authorTestAccess';
+import DungeonModal from './components/DungeonModal.vue';
 import GameView from './components/GameView.vue';
 import SceneTransitionOverlay from './components/SceneTransitionOverlay.vue';
 import SplashScreen from './components/SplashScreen.vue';
@@ -47,6 +71,13 @@ import { toggleFullScreen } from './fullscreen';
 import { useGameStore } from './gameStore';
 import { buildOpeningPrompt, type OpeningInfoSubmission } from './openingProfile';
 import { runSceneTransition } from './sceneTransition';
+import {
+  checkWorldbookVersion,
+  describeCurrentWorldbookVersion,
+  hasNotifiedWorldbookUpdate,
+  markWorldbookUpdateNotified,
+  worldbookVersionState,
+} from './worldbookVersion';
 
 const appState = ref<'SPLASH' | 'GAME'>('SPLASH');
 const isCollectionOpen = ref(false);
@@ -58,6 +89,7 @@ const isStartingGame = ref(false);
 const openingEntryError = ref<string | null>(null);
 const splashBackgroundUrl = ref('');
 const environmentReport = ref<EnvironmentCheckReport | null>(null);
+const isWorldbookUpdateNoticeOpen = ref(false);
 const gameStore = useGameStore();
 
 function startTutorialTraining() {
@@ -76,7 +108,19 @@ onMounted(() => {
   ensureAuthorTestAccessBenefits();
   void initializeBgm();
   initializeSfx();
+  void notifyWorldbookUpdateOnce();
 });
+
+async function notifyWorldbookUpdateOnce() {
+  const state = await checkWorldbookVersion();
+  if (state.status !== 'outdated' || hasNotifiedWorldbookUpdate()) return;
+  isWorldbookUpdateNoticeOpen.value = true;
+}
+
+function closeWorldbookUpdateNotice() {
+  isWorldbookUpdateNoticeOpen.value = false;
+  markWorldbookUpdateNotified();
+}
 
 onUnmounted(() => {
   disposeBgm();
@@ -194,3 +238,54 @@ async function handleOpeningEntrySubmit(payload: OpeningInfoSubmission) {
   }
 }
 </script>
+
+<style scoped>
+.worldbook-update-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--dg-text, #e8dcc4);
+  font-family: var(--dg-font-ui, inherit);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.worldbook-update-notice strong {
+  color: #f0d08a;
+}
+
+.worldbook-update-notice__how {
+  padding: 10px 12px;
+  border: 1px solid rgba(201, 161, 96, 0.35);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.worldbook-update-notice__hint {
+  opacity: 0.6;
+  font-size: 12px;
+}
+
+.worldbook-update-notice__actions {
+  display: flex;
+  justify-content: center;
+}
+
+.worldbook-update-notice__btn {
+  min-width: 132px;
+  padding: 8px 20px;
+  border: 1px solid rgba(201, 161, 96, 0.6);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #3a2716, #1c120a);
+  color: #f0d08a;
+  cursor: pointer;
+  transition: border-color 0.2s, filter 0.2s;
+}
+
+.worldbook-update-notice__btn:hover,
+.worldbook-update-notice__btn:focus-visible {
+  border-color: rgba(240, 208, 138, 0.9);
+  filter: brightness(1.15);
+  outline: none;
+}
+</style>

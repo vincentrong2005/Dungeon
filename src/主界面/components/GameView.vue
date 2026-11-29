@@ -1749,6 +1749,13 @@
               </button>
             </div>
             <div id="settings-content" role="tabpanel" :aria-labelledby="`settings-tab-${settingsNavTab}`" tabindex="0">
+            <div v-if="worldbookVersionState.status === 'outdated'" class="settings-worldbook-update" role="status">
+              <div class="settings-worldbook-update__title">有新世界书可以更新</div>
+              <div class="settings-worldbook-update__text">
+                当前世界书：{{ describeCurrentWorldbookVersion() }}，最新版本：{{ worldbookVersionState.latestVersion }}。
+                前往 Discord 帖子内重新下载角色卡更新即可。
+              </div>
+            </div>
             <section v-if="settingsNavTab === 'text'" class="settings-section settings-section--text">
               <h3 class="settings-section-title">正文框设置</h3>
               <div class="space-y-4">
@@ -3961,6 +3968,7 @@ import OpeningInfoEntryView from './OpeningInfoEntryView.vue';
 import SaveLoadPanel from './SaveLoadPanel.vue';
 import ShopScene from './ShopScene.vue';
 import SpotlightGuide, { type SpotlightGuideStep } from './SpotlightGuide.vue';
+import { checkWorldbookVersion, describeCurrentWorldbookVersion, worldbookVersionState } from '../worldbookVersion';
 
 const props = withDefaults(
   defineProps<{
@@ -7613,6 +7621,12 @@ type BigSummaryDraft = {
 };
 
 const settingsNavTab = ref<SettingsNavTab>('text');
+watch(
+  () => activeModal.value === 'settings',
+  isSettingsOpen => {
+    if (isSettingsOpen) void checkWorldbookVersion();
+  },
+);
 const settingsTabs = [
   { id: 'text', label: '正文显示', icon: Type },
   { id: 'music', label: '声音特效', icon: Volume2 },
@@ -18433,6 +18447,27 @@ onBeforeUnmount(() => {
 }
 
 /* ---------- 分区与设置行 ---------- */
+.settings-worldbook-update {
+  margin-top: 18px;
+  padding: 10px 14px;
+  border: 1px solid rgba(240, 208, 138, 0.55);
+  border-left-width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(120, 70, 20, 0.35), rgba(0, 0, 0, 0.2));
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.settings-worldbook-update__title {
+  color: #f0d08a;
+  font-weight: 600;
+}
+
+.settings-worldbook-update__text {
+  color: var(--dg-text);
+  opacity: 0.85;
+}
+
 .settings-section {
   padding: 24px 0 18px;
   border: 0;
