@@ -4,6 +4,7 @@
 // - 然后播放揭幕动画（21→33）。
 // - 转场进行中再次调用会直接执行 task（不叠加动画）；未挂载转场层或用户偏好减少动态效果时同样直接执行。
 import { nextTick, reactive } from 'vue';
+import { IOS_SAFE_RENDER } from './renderSafety';
 
 export type SceneTransitionPhase = 'idle' | 'cover' | 'hold' | 'reveal';
 
@@ -80,7 +81,7 @@ const waitForVisibleImages = async () => {
 };
 
 export async function runSceneTransition<T>(task: () => T | Promise<T>): Promise<T> {
-  if (active || hostCount === 0 || prefersReducedMotion()) return await task();
+  if (active || hostCount === 0 || prefersReducedMotion() || IOS_SAFE_RENDER) return await task();
   active = true;
   sceneTransitionState.run += 1;
   try {

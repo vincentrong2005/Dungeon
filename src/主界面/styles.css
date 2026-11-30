@@ -163,6 +163,14 @@
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
 }
 
+/* iOS 渲染安全模式（renderSafety.ts）：关闭背景模糊，避免 WebKit 合成层内存超限导致页面被系统杀掉 */
+html.dg-ios-safe *,
+html.dg-ios-safe *::before,
+html.dg-ios-safe *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 /* CRT Scanline Overlay */
 .scanlines {
   position: absolute;

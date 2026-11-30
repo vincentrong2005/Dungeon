@@ -1,5 +1,5 @@
 <template>
-  <div class="scene-transition" :class="{ 'is-active': phase !== 'idle' }" aria-hidden="true">
+  <div v-if="!IOS_SAFE_RENDER" class="scene-transition" :class="{ 'is-active': phase !== 'idle' }" aria-hidden="true">
     <canvas ref="canvasEl" class="scene-transition__canvas"></canvas>
     <Transition name="scene-transition-label">
       <div v-if="showLoadingLabel" class="scene-transition__label">
@@ -11,6 +11,7 @@
 </template>
 
 <script setup lang="ts">
+import { IOS_SAFE_RENDER } from '../renderSafety';
 import {
   notifySceneTransitionPhaseDone,
   registerSceneTransitionHost,
@@ -54,13 +55,15 @@ const loadFrames = (urls: string[], target: HTMLImageElement[]) => {
 const resizeCanvas = () => {
   const canvas = canvasEl.value;
   if (!canvas) return;
+  // 不播放时把画布缩到 1×1，释放整屏位图占用的内存
+  const idle = sceneTransitionState.phase === 'idle';
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  const width = Math.max(1, Math.round(window.innerWidth * dpr));
-  const height = Math.max(1, Math.round(window.innerHeight * dpr));
+  const width = idle ? 1 : Math.max(1, Math.round(window.innerWidth * dpr));
+  const height = idle ? 1 : Math.max(1, Math.round(window.innerHeight * dpr));
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
     canvas.height = height;
-    draw(current.image, current.fallbackAlpha);
+    if (!idle) draw(current.image, current.fallbackAlpha);
   }
 };
 
@@ -145,6 +148,8 @@ watch(
 let unregister: (() => void) | null = null;
 
 onMounted(() => {
+  // iOS 安全模式下不注册转场层：runSceneTransition 会直接执行切换，也不预载 24 张帧图
+  if (IOS_SAFE_RENDER) return;
   loadFrames(COVER_FRAMES, coverImages);
   loadFrames(REVEAL_FRAMES, revealImages);
   unregister = registerSceneTransitionHost();
@@ -177,6 +182,11 @@ onBeforeUnmount(() => {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* 空闲时不参与合成，避免常驻一个全屏画布层 */
+.scene-transition:not(.is-active) .scene-transition__canvas {
+  display: none;
 }
 
 .scene-transition__label {
