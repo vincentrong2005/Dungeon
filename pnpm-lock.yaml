@@ -6876,10 +6876,13 @@ snapshots:
   lower-case@2.0.2:
     dependencies:
       tslib: 2.9.1
+<<<<<<< HEAD
 
   lucide-vue-next@0.564.0(vue@3.5.48(typescript@6.0.3)):
     dependencies:
       vue: 3.5.48(typescript@6.0.3)
+=======
+>>>>>>> 92a4eeb8c92456f26ed4e78221ed528d5501dd61
 
   magic-string-ast@1.0.3:
     dependencies:
