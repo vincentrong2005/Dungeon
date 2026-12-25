@@ -2705,12 +2705,15 @@ packages:
   lower-case@2.0.2:
     resolution: {integrity: sha512-7fm3l3NAF9WfN6W3JOmf5drwpVqX78JtoGJ3A6W0a6ZnldM41w2fV5D490psKFTpMds8TJse/eHLFFsNHHjHgg==}
 
+<<<<<<< HEAD
   lucide-vue-next@0.564.0:
     resolution: {integrity: sha512-Zf51QMPVsRPpAmlVdzzp3vUofPMgxxRd/33O+7YsTCC2Aw9J5bSnJg2ZToMZ7SHkXkeDfvpWRZuRSU0+nK2okQ==}
     deprecated: Package deprecated. Please use @lucide/vue instead.
     peerDependencies:
       vue: '>=3.0.1'
 
+=======
+>>>>>>> e0cca34b2292912ef0238c8c149d8408d776467e
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
 
@@ -6773,10 +6776,13 @@ snapshots:
   lower-case@2.0.2:
     dependencies:
       tslib: 2.9.1
+<<<<<<< HEAD
 
   lucide-vue-next@0.564.0(vue@3.5.48(typescript@6.0.3)):
     dependencies:
       vue: 3.5.48(typescript@6.0.3)
+=======
+>>>>>>> e0cca34b2292912ef0238c8c149d8408d776467e
 
   magic-string@0.30.21:
     dependencies:
